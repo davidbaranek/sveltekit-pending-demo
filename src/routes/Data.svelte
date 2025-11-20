@@ -14,53 +14,44 @@
     const page = $derived(params.page);
     const limit = $derived(params.limit);
 
-    // This variant doesn't show the loading state of the remote function at all:
-    // const { pagination, data } = $derived(await getPosts({ page, limit }));
+    const { pagination, data } = $derived(await getPosts({ page, limit }));
 
-    // This should behave the same, but instead it sends two requests,
-    // and during the second one it shows the loading state.
-    const posts = $derived(getPosts({ page, limit }));
-    const { pagination, data } = $derived(await posts);
+    let loading = $derived($effect.pending() > 0);
 </script>
 
-<div>
-    <h2>Debug info</h2>
-    <p>Number of promises inside boundary: {$effect.pending()}</p>
-    <p>Current page: {params.page}</p>
-    <p>Current limit: {limit}</p>
-    <p>Remote function loading: {posts.loading}</p>
-    <p>Navigating to: {navigating.to}</p>
-</div>
-
-<div class="">
-    <h2>Posts</h2>
-    <p>
-        <strong>Loading (during page change or refetch)?</strong>
-        {posts.loading}
-    </p>
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {#each data as post (post.id)}
+{#if loading}
+    <p>loading</p>
+{:else}
+    <div class="">
+        <h2>Posts</h2>
+        <p>
+            <strong>Loading (during page change or refetch)?</strong>
+            {loading}
+        </p>
+        <table>
+            <thead>
                 <tr>
-                    <td>{post.id}</td>
-                    <td>{post.title}</td>
-                    <td>{post.date}</td>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Date</th>
                 </tr>
-            {/each}
-        </tbody>
-    </table>
-</div>
+            </thead>
+            <tbody>
+                {#each data as post (post.id)}
+                    <tr>
+                        <td>{post.id}</td>
+                        <td>{post.title}</td>
+                        <td>{post.date}</td>
+                    </tr>
+                {/each}
+            </tbody>
+        </table>
+    </div>
+{/if}
 
 <Pagination
     bind:page={params.page}
     bind:limit={params.limit}
     totalPages={pagination.totalPages}
-    loading={posts.loading}
+    {loading}
 />
